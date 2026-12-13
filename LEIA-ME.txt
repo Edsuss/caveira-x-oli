@@ -1,0 +1,194 @@
+CAVEIRA X - projeto para gerar o APK (Android)
+
+O app roda dentro de um WebView (Capacitor) em https://localhost, entao o microfone funciona sem precisar hospedar nada.
+
+CAMINHO A - sem instalar nada (GitHub)
+1. Crie um repositorio no GitHub e envie TODO o conteudo desta pasta (inclusive .github).
+2. Aba Actions > "Gerar APK" > Run workflow.
+3. Quando terminar, baixe o artefato CaveiraX-apk (contem app-debug.apk).
+
+CAMINHO B - no seu PC com Windows
+Requisitos: Node.js LTS, JDK 17 e Android Studio (SDK) com a variavel ANDROID_HOME definida.
+1. De dois cliques em gerar_apk.bat.
+2. Ao final aparece CaveiraX.apk nesta pasta.
+
+INSTALAR NO CELULAR
+1. Envie o .apk para o celular (cabo, Drive, WhatsApp).
+2. Abra o arquivo e permita "Instalar apps desconhecidos" quando o Android pedir.
+3. Na primeira vez, permita o microfone.
+
+OBSERVACOES
+- E um APK de teste (debug), serve para uso pessoal. Para a Play Store seria preciso assinar com sua chave.
+- Sem VB-CABLE no celular: o som sai pelo alto-falante, fones ou Bluetooth. Use fones para evitar microfonia.
+
+NOVIDADE v3 (atualize no GitHub: www/index.html e a pasta native/ inteira)
+- Aba Microfone > "Microfone e saida (Android)": agora sao DOIS seletores separados.
+  Microfone = quem capta sua voz. Saida = de onde o som sai (escolha o alto-falante ou a caixa Bluetooth para o publico ouvir).
+- O modo chamada do Android (que deixa o som com qualidade de ligacao e sem agudos) so e usado quando e obrigatorio:
+  microfone Bluetooth de chamada, ou alto-falante do celular com fone conectado. Fora isso o app usa o modo normal, em alta qualidade.
+- Padroes limpos: gate de ruido desligado, compressor suave, redutor de ruido desligado (ligue se precisar, em Leve).
+  Isso e aplicado uma vez, tambem para quem ja tinha configuracao salva.
+- Limites do Android: nao existe microfone Bluetooth de chamada com saida no alto-falante ao mesmo tempo.
+  Alto-falante perto do microfone do mesmo celular gera microfonia; afaste ou baixe o volume.
+
+NOVIDADE v4 - segundo plano e bolinha flutuante
+- Ao tocar em INICIAR o app roda como servico (notificacao) e continua com a tela apagada ou em outro app.
+- Ao sair do app aparece uma bolinha: toque = pausa/retoma a voz, segure = encerra, arraste = move.
+- Permita "Exibir sobre outros apps" quando o app pedir. Arquivos novos/alterados: BackgroundService.java (novo),
+  MainActivity.java, AudioRoutePlugin.java, preparar.js e www/index.html.
+- IMPORTANTE: o app nao vira microfone para outros apps (WhatsApp, Discord, ligacoes). Ele so reproduz a voz tratada na saida escolhida.
+
+NOVIDADE v5 - volume maximo com o EQ ligado
+- Tela Inicio > "Volume maximo para quem escuta": botao MAXIMO (ganho 2.000%, compressor forte, limitador, maximizer e EQ "Voz para caixa").
+  O equalizador de 8 bandas e os efeitos continuam funcionando; agora o EQ vai a +-18 dB.
+- Anti-apito automatico: detecta a frequencia que comeca a apitar e corta (ate 4 frequencias).
+- "Subir o volume do celular ao iniciar": coloca o volume no maximo, so quando a saida e alto-falante ou caixa Bluetooth (nunca em fone).
+- Arquivos alterados: www/index.html e native/AudioRoutePlugin.java (mais os da v4).
+
+NOVIDADE v5.1 - clipping que nao derruba o microfone + aba Cores
+Arquivos alterados: www/index.html, native/BackgroundService.java, native/AudioRoutePlugin.java (os outros ficam iguais).
+- Clipping: o corte de 0 dBFS logo depois do ganho foi trocado por uma curva suave com MARGEM (padrao 18 dB), entao o
+  corte bate muito mais alto e a voz nao e esmagada. Nada do ganho, EQ ou efeitos foi mexido.
+- Aba Volume > "Clipping que nao derruba o microfone": margem, suavidade/ataque/recuperacao do limitador.
+  O limitador ficou mais suave (menos "pumping", a voz volta mais rapido depois de um pico).
+- Aba Efeitos > Teto do limitador agora vai ate +12 dBFS (acima de 0 libera mais volume; o corte final segura os picos).
+- Recuperacao automatica: se o audio travar (valor invalido) ou a saida ficar muda com o microfone captando, o app reinicia
+  sozinho (no maximo 3 vezes por minuto). Da para desligar no mesmo cartao. Tambem retoma o audio se o Android suspender.
+- Nova aba "Cores": cor de destaque (menu, botoes, bordas, graficos), matiz/intensidade, fundo, paineis, texto, medidores,
+  cor/brilho da imagem do topo (ou trocar por uma foto sua). A bolinha flutuante tambem acompanha a cor. Tudo fica salvo.
+
+
+NOVIDADE v5.2 - aba Sistema no Android
+- A antiga aba Cores foi removida e substituida por Sistema.
+- A nova aba mostra o estado da permissao de sobreposicao, oferece controles para iniciar/parar o servico e explica o uso da bolha flutuante.
+- Inclui verificacao de microfones fisicos conectados e informacoes sobre Shizuku e Brevent.
+- Shizuku nao e root e Brevent nao concede root. Esta versao nao desbloqueia bootloader nem executa comandos privilegiados.
+- LIMITACAO IMPORTANTE: no Android padrao, o app nao consegue expor o audio processado como um microfone virtual global para Discord, Hago ou jogos. A lista de microfones detecta entradas fisicas; nao injeta audio nos outros aplicativos.
+- A bolha flutuante ja existente foi mantida: toque curto pausa/retoma; toque longo encerra; arrastar move.
+
+
+NOVIDADE v5.5 - aba ROOT MANAGER (Shizuku, sem Magisk)
+Arquivos novos: native/RootManagerPlugin.java, ShizukuShell.java, SystemFx.java, EqBubbleService.java.
+Alterados: www/index.html, native/MainActivity.java, preparar.js (a aba antiga "Shizuku/Sistema" foi substituida).
+- O build agora baixa a biblioteca do Shizuku (dev.rikka.shizuku 13.1.5), por isso precisa de internet no Gradle.
+- Detecta Shizuku (instalado / rodando / autorizado / versao / modo shell ou root), Android, depuracao ADB, Brevent e sobreposicao.
+- Pareamento: passo a passo que se marca sozinho, atalhos para o Shizuku e para as Opcoes do desenvolvedor,
+  botao "Autorizar Caveira X" e, no Android 10 ou anterior, o comando ADB para o PC.
+- "Verificar compatibilidade": testa de verdade as permissoes e se o aparelho aceita equalizador, volume e graves no audio do sistema.
+- "Ativar recursos suportados": o Shizuku concede microfone, notificacoes, Bluetooth, sobreposicao, leitura do estado de audio (DUMP),
+  bateria sem restricao e segundo plano permitido. So o que o app usa.
+- Equalizador no audio do sistema: espelha o EQ de 8 bandas nas bandas do Android (audiofx) + realce de volume e graves.
+  Atua na sessao global e em sessoes de outros apps descobertas (broadcast e "dumpsys audio" via Shizuku). Depende do fabricante.
+- Bolha flutuante "EQ" (aparece quando o Shizuku esta autorizado): toque liga/desliga os efeitos, segure abre o app, arraste move.
+- Brevent: nao tem API publica. O app detecta, abre e aplica no Caveira X a protecao equivalente via Shizuku.
+- LIMITES: Requer Android 7+ (Shizuku). Shizuku NAO e root (uid 2000). Nao desbloqueia bootloader, nao altera /system e nao cria microfone virtual
+  para Discord/jogos. Depois de reiniciar o celular e preciso iniciar o Shizuku de novo.
+
+
+NOVIDADE v5.6 - audio estourado conforme o Ganho
+Arquivo alterado: www/index.html (so o motor de audio do navegador/WebView; nada de nativo mudou).
+- Isto NAO tem nada a ver com root/Shizuku: o motivo do som "nao ficar alto pro povo escutar" era o limiter (protecao
+  anti-clipping) que, de proposito, segurava o pico de saida quase no mesmo nivel nao importa o quanto voce aumentasse
+  o Ganho. Ou seja, o Ganho amplificava e o limiter desfazia o aumento antes de chegar na saida.
+- Nova aba "Volume" > cartao "Audio estourado conforme o Ganho" (ligado por padrao): acima de 100% de Ganho, o app
+  agora deixa o som realmente bater/clipar na saida em vez de so segurar o pico. Quanto mais voce sobe o Ganho, mais
+  alto e mais distorcido/"estourado" o som fica para quem ouve (efeito tipo "earrape"). Em 100% ou menos nada muda.
+  Tem um controle de "Intensidade do estouro" (0 a 100%) pra ajustar o quanto isso pesa, e um interruptor pra desligar
+  e voltar ao comportamento antigo (som limpo, sem estourar) quando quiser.
+- Esse estouro acontece DEPOIS do Maximizer e do limiter normais, entao funciona mesmo com o Anti-Clipping ligado.
+
+
+CORRECAO v5.7 - "Capacitor.registerPlugin is not a function" (ROOT MANAGER nao carregava)
+Arquivo alterado: preparar.js (so isso; nada de HTML/Java mudou).
+- Causa: este app nao usa nenhum empacotador (webpack/vite); e so um index.html com <script> puro.
+  O Android injeta sozinho uma ponte minima (so pra conversar com o nativo), mas o runtime completo
+  do Capacitor (que inclui a funcao Capacitor.registerPlugin, usada pelos plugins AudioRoute e
+  RootManager) so existe dentro do pacote @capacitor/core e precisa ser incluido manualmente --
+  isso nunca tinha sido feito, entao TODO plugin nativo falhava silenciosamente (nao so o Root Manager).
+- Correcao: o preparar.js agora copia node_modules/@capacitor/core/dist/capacitor.js para dentro de
+  www/ e adiciona <script src="capacitor.js"></script> no comeco do index.html, antes dos outros scripts.
+  Gere o APK de novo (Actions > Run workflow) que o erro some.
+
+
+NOVIDADE v5.8 - estouro bem mais cedo e mais forte
+Arquivo alterado: www/index.html (so' a curva do "Audio estourado conforme o Ganho").
+- Antes, o estouro so' ficava forte perto do topo da escala de Ganho (perto de 316.000%). Agora ele
+  ja' fica bem perceptivel logo acima de 100% (por volta de 150%-300% ja' da pra ouvir estourando) e
+  satura de vez (no maximo possivel) por volta de 1.500%-1.600% de Ganho.
+- "Intensidade do estouro" agora comeca em 100% por padrao (era 70%). Se quiser um estouro mais leve,
+  abaixe esse controle na aba Volume; se quiser desligar e voltar ao som limpo, tem o interruptor
+  "Ativar" no mesmo cartao.
+
+
+NOVIDADE v5.9 - estouro continua piorando ate' 1.000.000% de Ganho
+Arquivo alterado: www/index.html (so' a curva do "Audio estourado conforme o Ganho").
+- Na v5.8 o estouro ja' ficava forte cedo, mas parava de piorar por volta de 1.500%-1.600% (o resto da
+  escala ate' 1.000.000% nao fazia diferenca). Agora a curva usa a escala inteira do controle de Ganho:
+  continua ficando cada vez mais estourado conforme voce sobe, do comeco (pouco acima de 100%) ate' o
+  maximo absoluto em 1.000.000%, que agora e' bem mais extremo que antes (quase um corte quadrado).
+
+
+NOVIDADE v6.0 - tela de KEY (licenca) na abertura do app
+Arquivo alterado: www/index.html, preparar.js (so' corrigiu um texto que sobrava no head).
+- Agora o app abre numa tela "CAVEIRA X / Acesso" pedindo uma key antes de mostrar qualquer coisa.
+- Cada aparelho gera sozinho um identificador proprio (guardado so' naquele celular). A key + esse
+  identificador sao mandados pro SEU servidor (o "caveira-x-license-server", entregue junto, numa pasta
+  separada deste zip) perguntando se pode entrar. O servidor decide e responde sim/nao.
+- MODO TESTE: se voce nao configurar nenhum servidor (campo "⚙ Configurar servidor" em branco), o app
+  libera sozinho sem pedir key -- assim da pra testar o app antes do servidor estar no ar. Assim que
+  voce configurar o endereco do servidor ali, a tela de key passa a valer de verdade.
+- O app confere a key nao so' na abertura, mas tambem a cada 5 minutos enquanto estiver aberto. Se voce
+  desativar a key no painel do servidor, o app trava sozinho (mesmo que a pessoa ja' esteja usando).
+- Cada key tem um limite de quantos aparelhos diferentes podem usar ela ao mesmo tempo (voce escolhe
+  esse numero no painel). O primeiro aparelho que usar a key fica "vinculado" a ela; dali pra frente,
+  so' esse aparelho (ate' o limite) consegue entrar com aquela key.
+- O servidor (pasta caveira-x-license-server/) tem um painel web (admin.html) pra voce criar, ativar,
+  desativar e apagar keys, e ver/soltar os aparelhos vinculados a cada uma. Leia o README.md dentro
+  dessa pasta pra saber como colocar ele no ar (passo a passo pro Render.com).
+- Depois que o servidor estiver no ar, abre o app, toca em "⚙ Configurar servidor", cola o endereco
+  (tipo https://seu-servidor.onrender.com) e salva. Dai' sim pede a key de verdade.
+
+NOVIDADE v6.2 - tela de key sempre ativa
+- O endereco do servidor de keys (https://keys-5i3o.onrender.com) agora vem embutido no app. Antes, sem servidor configurado, o app abria em "modo teste" e nao pedia a key.
+- No plano gratis do Render o servidor dorme: o app o acorda ao abrir e espera ate 1 minuto na primeira checagem.
+- Arquivo alterado: caveira-x-android/www/index.html.
+
+NOVIDADE v6.3 - tela de acesso animada
+- A imagem do CaveiraX fica na frente do cartao e desliza devagar (zoom suave, flutuacao e brilho passando).
+- Fundo com luzes em movimento e particulas, borda de luz girando e botao com brilho. Acompanha as cores da aba Cores.
+- Arquivo alterado: caveira-x-android/www/index.html.
+
+NOVIDADE v6.4 - servidor escondido
+- Removidos o botao "Configurar servidor" e a caixa de endereco da tela de acesso. O app usa sempre o servidor embutido e ignora qualquer endereco salvo antes.
+
+NOVIDADE v6.5 - APLICATIVO-ALVO dentro da aba Ganho (voz tratada direto no app, por UID)
+Arquivos novos: native/InjectorUserService.java, native/InjectorPlugin.java. Alterados: www/index.html, native/MainActivity.java, preparar.js.
+- Na aba Ganho, abaixo da Amplificacao, ficam os 4 apps: HAGO (com.yy.hiyo), VEEKA (sg.partying.android.lite), BIGO LIVE (sg.bigo.live), DISCORD (com.discord).
+- Voce escolhe o app nos 4 cartoes, ajusta Ganho (-12..+30 dB), Compressor e Clip Drive (0 = desligado) e toca INICIAR MIC AO VIVO / PARAR.
+  Cada app guarda seus proprios ajustes e liga/desliga separado (EQ de 8 bandas opcional).
+- Ao ligar um app, o Shizuku roda um servico (shell) que capta o microfone, processa e injeta a voz so no UID daquele app (AudioPolicy, MIX_ROLE_INJECTOR).
+  Os outros apps continuam com o microfone normal. Precisa de Android 13+ (em versao menor nao injeta, para nao afetar outros apps).
+- Requer Shizuku rodando e o Caveira X autorizado (aba ROOT MANAGER). Se o app ja estava com o microfone aberto, feche e abra de novo.
+- "Liberar captura com o app aberto": marca o uid shell como acessibilidade so' enquanto roda, para o Android nao silenciar a captura. Restaura ao parar.
+- Usa APIs ocultas do Android por reflexao: pode variar por versao/fabricante. O cartao "Estado do injetor" mostra o que deu errado.
+- Logo trocada para "MIC BOOSTER MOBILE".
+- Adicionada a permissao QUERY_ALL_PACKAGES (para achar o UID dos apps).
+
+
+NOVIDADE v6.6  (tudo na aba GANHO, no cartao APLICATIVO-ALVO e abaixo)
+- Fontes: MIC, REPLAY, MUSICA, MIC+MUSICA, MIC+REPLAY, com volume de cada uma.
+- Modos do MIC: Processado, Direto 1:1, RAW 1:1, Studio Clean.
+- Reducao de ruido propria + CALIBRAR RUIDO (fique em silencio 2 s com o app ao vivo).
+- Dinamica avancada (dentro de "Dinamica avancada..."): HPF, 2 compressores, paralelo, makeup, AGC + loudness alvo, saturacao, limiter true-peak, eco.
+- Musica: biblioteca de arquivos (converte para 48 kHz no app), tocar/pausa/retomar/parar, loop, velocidade, pitch.
+- Replay de 10 min: gravar/parar, tocar uma vez, loop, pausa, retomar, velocidade, pitch, formant (APROXIMADO).
+- Mixer de volume por app (UID), perfis de EQ (salvar/renomear/excluir), medidores, diagnostico de inicializacao, teste de tom 1 kHz.
+- Janela flutuante: iniciar, parar, mutar, mixer, EQ/pitch (pede permissao "exibir sobre outros apps").
+AVISO: o audio no celular (Shizuku, AudioPolicy, captura) nao foi testado em aparelho real por quem montou este pacote; o DSP foi testado em computador.
+Precisa Android 13+. Gravacao do replay usa ~58 MB de RAM; musica ate 8 min.
+
+AJUSTE v6.6b
+- Logo: "MOBILE" refeito em estilo pincel/italico roxo, combinando com "MIC BOOSTER" e "CAVEIRAX".
+- Aba Ganho agora mostra so o APLICATIVO-ALVO, com UMA unica amplificacao (slider em dB + caixa em %), ate 10.000.000% (+100 dB).
+
+AJUSTE v6.6c: logo MOBILE em estilo pincel; botoes da aba Ganho todos do mesmo tamanho e estilo (INICIAR/PARAR iguais).
